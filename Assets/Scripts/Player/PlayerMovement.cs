@@ -10,6 +10,7 @@ public class PlayerMovement : MonoBehaviour
 
     private Rigidbody2D rb;
     private Vector2 moveInput;
+    public Vector2 FacingDirection { get; private set; } = Vector2.down;
 
     private void Awake()
     {
@@ -36,6 +37,7 @@ public class PlayerMovement : MonoBehaviour
         // Only update direction while moving, so idle keeps the last facing direction
         if (isMoving)
         {
+            FacingDirection = moveInput.normalized;
             animator.SetFloat("MoveX", moveInput.x);
             animator.SetFloat("MoveY", moveInput.y);
         }
