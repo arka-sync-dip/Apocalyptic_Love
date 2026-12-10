@@ -1,77 +1,123 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.AI;
 
-[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(NavMeshAgent))]
 public class ZombieChase : MonoBehaviour
 {
-    [Header("Movement")]
-    [SerializeField] private float moveSpeed = 2.5f;
+    [Header("Chase")]
     [SerializeField] private float detectionRange = 6f;
-    [SerializeField] private float stopDistance = 0.6f;
+    [SerializeField] private float repathInterval = 0.2f;
     [SerializeField] private Animator animator;
+    [SerializeField] private SpriteRenderer spriteRenderer;
 
     [Header("Attack")]
     [SerializeField] private int damage = 10;
-    [SerializeField] private float attackCooldown = 1f;
+    [SerializeField] private float attackRange = 0.9f;
+    [SerializeField] private float attackWindup = 0.35f;
+    [SerializeField] private float attackCooldown = 1.2f;
 
-    private Rigidbody2D rb;
+    private NavMeshAgent agent;
     private Transform player;
-    private Vector2 moveDir;
+    private Health playerHealth;
+    private float nextRepathTime;
     private float nextAttackTime;
+    private bool isAttacking;
+    private Color baseColor = Color.white;
 
     private void Awake()
     {
-        rb = GetComponent<Rigidbody2D>();
+        agent = GetComponent<NavMeshAgent>();
+        agent.updateRotation = false;
+        agent.updateUpAxis = false;
+        agent.stoppingDistance = attackRange * 0.8f;
+
+        if (spriteRenderer != null) baseColor = spriteRenderer.color;
     }
 
     private void Start()
     {
         GameObject p = GameObject.FindGameObjectWithTag("Player");
-        if (p != null) player = p.transform;
+        if (p != null)
+        {
+            player = p.transform;
+            playerHealth = p.GetComponent<Health>();
+        }
+        else
+        {
+            Debug.LogWarning("Zombie could not find an object tagged Player");
+        }
     }
 
     private void Update()
     {
-        moveDir = Vector2.zero;
-
-        if (player != null)
+        if (player == null || playerHealth == null || playerHealth.CurrentHealth <= 0)
         {
-            Vector2 toPlayer = player.position - transform.position;
-            float dist = toPlayer.magnitude;
-
-            if (dist <= detectionRange && dist > stopDistance)
-                moveDir = toPlayer.normalized;
+            agent.ResetPath();
+            UpdateAnimation(Vector2.zero);
+            return;
         }
 
-        bool isMoving = moveDir.sqrMagnitude > 0.01f;
-        animator.SetBool("IsMoving", isMoving);
+        Vector2 toPlayer = player.position - transform.position;
+        float dist = toPlayer.magnitude;
 
-        if (isMoving)
+        if (isAttacking || dist > detectionRange)
         {
-            animator.SetFloat("MoveX", moveDir.x);
-            animator.SetFloat("MoveY", moveDir.y);
+            agent.ResetPath();
         }
+        else if (dist <= attackRange)
+        {
+            agent.ResetPath();
+            if (Time.time >= nextAttackTime) StartCoroutine(Attack());
+        }
+        else if (Time.time >= nextRepathTime)
+        {
+            nextRepathTime = Time.time + repathInterval;
+            agent.SetDestination(player.position);
+        }
+
+        UpdateAnimation(toPlayer);
     }
 
-    private void FixedUpdate()
+    private IEnumerator Attack()
     {
-        rb.MovePosition(rb.position + moveDir * moveSpeed * Time.fixedDeltaTime);
-    }
-
-    private void OnCollisionStay2D(Collision2D collision)
-    {
-        if (!collision.gameObject.CompareTag("Player")) return;
-        if (Time.time < nextAttackTime) return;
-
+        isAttacking = true;
         nextAttackTime = Time.time + attackCooldown;
 
-        Health health = collision.gameObject.GetComponent<Health>();
-        if (health != null) health.TakeDamage(damage);
+        // Wind-up: the zombie flashes red so the player can see the hit coming
+        if (spriteRenderer != null) spriteRenderer.color = Color.red;
+        yield return new WaitForSeconds(attackWindup);
+        if (spriteRenderer != null) spriteRenderer.color = baseColor;
+
+        // The hit only lands if the player is still close enough
+        if (player != null && playerHealth != null && playerHealth.CurrentHealth > 0)
+        {
+            float dist = Vector2.Distance(transform.position, player.position);
+            if (dist <= attackRange + 0.2f) playerHealth.TakeDamage(damage);
+        }
+
+        isAttacking = false;
     }
 
-    // Draws the detection range in the Scene view when the zombie is selected
+    private void UpdateAnimation(Vector2 facing)
+    {
+        bool moving = agent.velocity.sqrMagnitude > 0.01f;
+        animator.SetBool("IsMoving", moving);
+
+        Vector2 dir = moving ? (Vector2)agent.velocity : facing;
+        if (dir.sqrMagnitude > 0.001f)
+        {
+            dir.Normalize();
+            animator.SetFloat("MoveX", dir.x);
+            animator.SetFloat("MoveY", dir.y);
+        }
+    }
+
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, detectionRange);
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, attackRange);
     }
 }

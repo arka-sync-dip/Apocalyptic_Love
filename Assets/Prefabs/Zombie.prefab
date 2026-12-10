@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 3076514906520404959}
   - component: {fileID: 5776398950929796961}
   - component: {fileID: 1934449358507014862}
+  - component: {fileID: 2037693862364570883}
   m_Layer: 0
   m_Name: Zombie
   m_TagString: Enemy
@@ -104,7 +105,7 @@ Rigidbody2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7365550093642035484}
-  m_BodyType: 0
+  m_BodyType: 1
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
@@ -194,11 +195,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a40eb84a9cfcb1f4ab995e5f296dd5cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieChase
-  moveSpeed: 2.5
-  detectionRange: 6
-  stopDistance: 0.6
+  detectionRange: 10
+  repathInterval: 0.2
   animator: {fileID: 3076514906520404959}
+  spriteRenderer: {fileID: 5736853942094530237}
   damage: 10
+  attackRange: 0.9
+  attackWindup: 0.35
   attackCooldown: 1
 --- !u!114 &1934449358507014862
 MonoBehaviour:
@@ -213,3 +216,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 100
+--- !u!195 &2037693862364570883
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7365550093642035484}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.3
+  m_Speed: 2.5
+  m_Acceleration: 12
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 1
+  m_BaseOffset: 0.5
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 1
