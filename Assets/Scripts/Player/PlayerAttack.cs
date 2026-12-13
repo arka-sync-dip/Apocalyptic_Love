@@ -34,6 +34,13 @@ public class PlayerAttack : MonoBehaviour
 
         foreach (Collider2D hit in hits)
         {
+            Chest chest = hit.GetComponent<Chest>();
+            if (chest != null)
+            {
+                chest.Open(gameObject);
+                continue;
+            }
+
             if (!hit.CompareTag("Enemy")) continue;
 
             Health health = hit.GetComponent<Health>();

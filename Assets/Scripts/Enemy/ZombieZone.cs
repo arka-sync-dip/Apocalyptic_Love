@@ -1,49 +1,54 @@
 using System.Collections;
 using UnityEngine;
 
-[RequireComponent(typeof(Collider2D))]
 public class ZombieZone : MonoBehaviour
 {
-    [Header("Zombies")]
-    [SerializeField] private Transform zombieRoot;          // parent object that holds the zone's zombies
+    [Header("Zone contents")]
+    [SerializeField] private Transform zombieRoot;          // parent object holding spawn points (and/or placed zombies)
     [SerializeField] private float delayBetweenZombies = 0.3f;
-    [SerializeField] private float chaseRangeOnWake = 25f;  // how far they can chase once awake
+    [SerializeField] private float chaseRangeOnWake = 25f;  // for hand-placed zombies
 
-    private ZombieChase[] zombies;
+    private ZombieSpawnPoint[] spawnPoints;
+    private ZombieChase[] placedZombies;
     private bool triggered;
-
-    private void Reset()
-    {
-        GetComponent<Collider2D>().isTrigger = true;
-    }
 
     private void Awake()
     {
-        if (zombieRoot != null)
-            zombies = zombieRoot.GetComponentsInChildren<ZombieChase>(true);
-        else
+        if (zombieRoot == null)
+        {
             Debug.LogWarning($"{name}: no Zombie Root assigned");
+            return;
+        }
+
+        spawnPoints = zombieRoot.GetComponentsInChildren<ZombieSpawnPoint>(true);
+        placedZombies = zombieRoot.GetComponentsInChildren<ZombieChase>(true);
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (triggered || !other.CompareTag("Player")) return;
         triggered = true;
-        StartCoroutine(WakeZombies());
+        StartCoroutine(WakeZone());
     }
 
-    private IEnumerator WakeZombies()
+    private IEnumerator WakeZone()
     {
-        foreach (ZombieChase zombie in zombies)
+        foreach (ZombieSpawnPoint point in spawnPoints)
+        {
+            if (point == null) continue;
+            point.Activate();
+            yield return new WaitForSeconds(delayBetweenZombies);
+        }
+
+        foreach (ZombieChase zombie in placedZombies)
         {
             if (zombie == null) continue;
-
             zombie.gameObject.SetActive(true);
+            zombie.SetDetectionRange(chaseRangeOnWake);
             yield return new WaitForSeconds(delayBetweenZombies);
         }
     }
 
-    // Draws yellow lines to the zone's zombies while you edit
     private void OnDrawGizmosSelected()
     {
         if (zombieRoot == null) return;

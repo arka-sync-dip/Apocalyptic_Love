@@ -30,6 +30,7 @@ public class ZombieChase : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         agent.updateRotation = false;
         agent.updateUpAxis = false;
+        agent.avoidancePriority = Random.Range(30, 70);
         agent.stoppingDistance = attackRange * 0.8f;
 
         if (spriteRenderer != null) baseColor = spriteRenderer.color;
@@ -111,6 +112,11 @@ public class ZombieChase : MonoBehaviour
             animator.SetFloat("MoveX", dir.x);
             animator.SetFloat("MoveY", dir.y);
         }
+    }
+
+    public void SetDetectionRange(float range)
+    {
+        detectionRange = range;
     }
 
     private void OnDrawGizmosSelected()
