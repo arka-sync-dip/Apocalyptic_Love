@@ -16,7 +16,7 @@ public static class KeyPalette
         }
     }
 
-    // For UI text: wraps the name in a colour tag
+    // For UI text: wraps the key name in a colour tag
     public static string Colored(string keyId)
     {
         return $"<color=#{ColorUtility.ToHtmlStringRGB(Get(keyId))}>{keyId}</color>";

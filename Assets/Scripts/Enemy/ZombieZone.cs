@@ -1,10 +1,11 @@
 using System.Collections;
 using UnityEngine;
 
+// Put this on an object with a Box Collider 2D (Is Trigger ticked). Add the collider FIRST, then this script.
 public class ZombieZone : MonoBehaviour
 {
     [Header("Zone contents")]
-    [SerializeField] private Transform zombieRoot;          // parent object holding spawn points (and/or placed zombies)
+    [SerializeField] private Transform zombieRoot;          // parent object holding spawn points (and/or hand-placed zombies)
     [SerializeField] private float delayBetweenZombies = 0.3f;
     [SerializeField] private float chaseRangeOnWake = 25f;  // for hand-placed zombies
 
@@ -17,6 +18,8 @@ public class ZombieZone : MonoBehaviour
         if (zombieRoot == null)
         {
             Debug.LogWarning($"{name}: no Zombie Root assigned");
+            spawnPoints = new ZombieSpawnPoint[0];
+            placedZombies = new ZombieChase[0];
             return;
         }
 
@@ -49,6 +52,7 @@ public class ZombieZone : MonoBehaviour
         }
     }
 
+    // Draws yellow lines to the zone's spawn points / zombies while you edit
     private void OnDrawGizmosSelected()
     {
         if (zombieRoot == null) return;

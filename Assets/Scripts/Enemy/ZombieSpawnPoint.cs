@@ -5,14 +5,14 @@ using UnityEngine.AI;
 public class ZombieSpawnPoint : MonoBehaviour
 {
     [Header("Spawning")]
-    [SerializeField] private ZombieChase zombiePrefab;
-    [SerializeField] private bool activateOnStart = false;     // true = always on, false = waits for a ZombieZone
+    [SerializeField] private ZombieChase zombiePrefab;          // must be the prefab from Assets/Prefabs
+    [SerializeField] private bool activateOnStart = false;      // true = always on, false = waits for a ZombieZone
     [SerializeField] private float chaseRangeOnSpawn = 25f;
 
     [Header("Respawn")]
     [SerializeField] private float respawnDelay = 20f;
-    [SerializeField] private int maxRespawns = -1;             // -1 = endless, 0 = never respawn
-    [SerializeField] private float minPlayerDistance = 4f;     // won't respawn this close to the player
+    [SerializeField] private int maxRespawns = -1;              // -1 = endless, 0 = never respawn
+    [SerializeField] private float minPlayerDistance = 4f;      // will not respawn this close to the player
 
     private Transform player;
     private bool active;

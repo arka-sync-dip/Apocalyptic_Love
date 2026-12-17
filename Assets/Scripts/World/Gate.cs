@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class Gate : MonoBehaviour
 {
@@ -9,6 +10,7 @@ public class Gate : MonoBehaviour
     [SerializeField] private float openDuration = 0.5f;
     [SerializeField] private SpriteRenderer gateSprite;
     [SerializeField] private Collider2D gateCollider;
+    [SerializeField] private NavMeshObstacle navObstacle;   // blocks zombie pathfinding while closed
 
     private bool isOpen;
 
@@ -23,6 +25,7 @@ public class Gate : MonoBehaviour
     {
         if (gateSprite == null) gateSprite = GetComponent<SpriteRenderer>();
         if (gateCollider == null) gateCollider = GetComponent<Collider2D>();
+        if (navObstacle == null) navObstacle = GetComponent<NavMeshObstacle>();
         if (tintByKeyColor) gateSprite.color = KeyPalette.Get(requiredKeyId);
     }
 
@@ -47,7 +50,8 @@ public class Gate : MonoBehaviour
     private IEnumerator Open()
     {
         isOpen = true;
-        gateCollider.enabled = false;
+        gateCollider.enabled = false;                          // the player can walk through
+        if (navObstacle != null) navObstacle.enabled = false;  // zombies can path through too
 
         Color start = gateSprite.color;
         float t = 0f;

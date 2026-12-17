@@ -6,8 +6,8 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private InputActionReference attackAction;
     [SerializeField] private PlayerMovement movement;
     [SerializeField] private int damage = 25;
-    [SerializeField] private float attackRange = 0.9f;
-    [SerializeField] private float attackRadius = 0.6f;
+    [SerializeField] private float attackRange = 1.1f;
+    [SerializeField] private float attackRadius = 0.7f;
     [SerializeField] private float attackCooldown = 0.4f;
 
     private float nextAttackTime;
@@ -34,6 +34,7 @@ public class PlayerAttack : MonoBehaviour
 
         foreach (Collider2D hit in hits)
         {
+            // Hitting a chest opens it
             Chest chest = hit.GetComponent<Chest>();
             if (chest != null)
             {

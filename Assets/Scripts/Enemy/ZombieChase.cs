@@ -30,8 +30,8 @@ public class ZombieChase : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         agent.updateRotation = false;
         agent.updateUpAxis = false;
-        agent.avoidancePriority = Random.Range(30, 70);
         agent.stoppingDistance = attackRange * 0.8f;
+        agent.avoidancePriority = Random.Range(30, 70);   // helps crowds untangle
 
         if (spriteRenderer != null) baseColor = spriteRenderer.color;
     }
@@ -48,6 +48,12 @@ public class ZombieChase : MonoBehaviour
         {
             Debug.LogWarning("Zombie could not find an object tagged Player");
         }
+    }
+
+    // Called by ZombieZone and ZombieSpawnPoint to make zombies chase from far away
+    public void SetDetectionRange(float range)
+    {
+        detectionRange = range;
     }
 
     private void Update()
@@ -74,7 +80,12 @@ public class ZombieChase : MonoBehaviour
         else if (Time.time >= nextRepathTime)
         {
             nextRepathTime = Time.time + repathInterval;
-            agent.SetDestination(player.position);
+
+            // Snap the target onto the NavMesh. If the player is off the mesh, don't chase.
+            if (NavMesh.SamplePosition(player.position, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
+                agent.SetDestination(hit.position);
+            else
+                agent.ResetPath();
         }
 
         UpdateAnimation(toPlayer);
@@ -112,11 +123,6 @@ public class ZombieChase : MonoBehaviour
             animator.SetFloat("MoveX", dir.x);
             animator.SetFloat("MoveY", dir.y);
         }
-    }
-
-    public void SetDetectionRange(float range)
-    {
-        detectionRange = range;
     }
 
     private void OnDrawGizmosSelected()
